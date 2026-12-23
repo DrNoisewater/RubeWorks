@@ -1,0 +1,4 @@
+// Turns the lists from carve.mjs into web/js/picks.js, easiest first: node tools/make/picks.mjs <files>
+import fs from 'fs'; const L=process.argv.slice(2).flatMap(f=>fs.readFileSync(f,'utf8').trim().split('\n').map(s=>JSON.parse(s))).filter(o=>o.i!==undefined&&o.j>=5);
+// easier ones first: short machines with two pieces, then three
+L.sort((a,b)=>(a.kit.length*12+a.n+(8-a.j)*2)-(b.kit.length*12+b.n+(8-b.j)*2)); fs.writeFileSync('web/js/picks.js','// recipe, goal, missing pieces, gold gear: chosen and solved offline\nexport const PICKS = `'+L.map(o=>[o.i.toString(36),o.aim,o.kit.join(','),o.g[0],o.g[1]].join(' ')).join('\n')+'`.split(\'\\n\');\n'); console.log(L.length, L.filter(o=>o.kit.length>2).length,'with three'); const T={}; L.flatMap(o=>o.ty).forEach(t=>T[t]=(T[t]||0)+1); console.log(T);

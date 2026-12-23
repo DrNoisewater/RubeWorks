@@ -1,0 +1,18 @@
+// npm test: every puzzle can be solved, every example finishes, the title spells itself, and nothing needs the internet.
+// Add a name to run only some of it: node test/run.mjs levels | endless | machines | files
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'; import os from 'node:os'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import { levels } from '../web/js/levels.js'; import { endless, daily, COUNT } from '../web/js/game.js'; import { EXAMPLES } from '../web/js/machines.js'; import { titleMachine } from '../web/js/title.js'; import { Sim } from '../web/js/sim.js'; import { check } from './play.mjs';
+const jobs = { l: i => { const l = levels()[i], b = check(l); return b && `Level ${i + 1} (${l.n}): ${b}`; }, e: i => { const b = check(endless(i)); return b && `Endless ${i + 1}: ${b}`; }, m: i => { const e = EXAMPLES[i], s = new Sim(e.make()); while (!s.done && s.t < 90) s.step(); const f = s.rts.filter(R => R.d.fin && !R.d.deco && R.act < 0); return !s.done ? `${e.n}: never ends` : f.length ? `${e.n}: ${f.map(R => R.t).join(', ')} not reached` : ''; } };
+if (!isMainThread) { parentPort.on('message', ([k, i]) => { let r; try { r = jobs[k](i); } catch (e) { r = `${k}${i}: ${e.stack}`; } parentPort.postMessage(r || ''); }); }
+else {
+  const want = process.argv[2], on = n => !want || want === n, bad = [], t0 = Date.now(), Q = [];
+  if (on('files')) {
+    const web = path.resolve(import.meta.dirname, '../web'), walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]), own = walk(web).filter(f => !f.includes(path.sep + 'vendor' + path.sep) && /\.(js|css|html)$/.test(f));
+    for (const f of own) { const s = fs.readFileSync(f, 'utf8').replaceAll('http://www.w3.org/', ''), m = s.match(/(?:src|href|from|import|url|fetch)[^\n]{0,12}["'(`]https?:\/\/[^"')`]+/); if (m) bad.push(`${path.relative(web, f)} loads something from the internet: ${m[0]}`); for (const [, p] of s.matchAll(/(?:from|import) '(\.[^']+)'/g)) if (!fs.existsSync(path.resolve(path.dirname(f), p))) bad.push(`${path.relative(web, f)} imports ${p}, which is missing`); }
+    if (daily('2026-12-22').id !== 'd2026-12-22' || !daily('2030-02-28').kit.length) bad.push('the daily puzzle is broken'); console.log('files: ' + own.length + ' checked');
+  }
+  if (on('machines')) { const s = new Sim(titleMachine()); while (s.t < 16 && !(s.byId.t2.did >= 0)) s.step(); const L = s.log.filter(l => /^L\d$/.test(l.id)).map(l => titleMachine().parts.find(q => q.id === l.id).p.ch).join(''); if (L !== 'RUBEWORKS') bad.push('the title spells ' + L); console.log('title: ' + L); EXAMPLES.forEach((_, i) => Q.push(['m', i])); }
+  if (on('levels')) levels().forEach((_, i) => Q.push(['l', i])); if (on('endless')) for (let i = 0; i < COUNT; i++) Q.push(['e', i]);
+  const n = Q.length; let done = 0; await Promise.all(Array.from({ length: Math.min(n, os.availableParallelism()) }, () => new Promise((ok, no) => { const w = new Worker(fileURLToPath(import.meta.url), { workerData: 1 }), next = () => { const j = Q.shift(); if (!j) { w.terminate(); ok(); } else w.postMessage(j); }; w.on('message', r => { done++; if (r) { bad.push(r); console.log('BAD  ' + r); } if (done % 50 === 0) console.log(`${done} of ${n}`); next(); }); w.on('error', no); next(); })));
+  console.log(`${n} machines played in ${((Date.now() - t0) / 1000).toFixed(0)} s, ${bad.length} problem${bad.length === 1 ? '' : 's'}`); if (bad.length) { console.log(bad.join('\n')); process.exit(1); }
+}
