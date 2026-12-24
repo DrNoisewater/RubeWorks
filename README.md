@@ -12,7 +12,7 @@ It looks for a newer version each time it opens and fetches it in the background
 
 ## What's in it
 
-- **Campaign:** 36 machines with pieces missing, in six chapters. Work out where your few pieces go. Three stars each: solve it, catch the gold gear, use the fewest pieces. Then try for a crown by making every piece take part.
+- **Campaign:** 36 machines with pieces missing, in six chapters. Work out where your few pieces go. Three stars each: solve it, catch the gold gear, and beat a time or use the fewest pieces. Some also have a crown for making every piece take part.
 - **The Great Machine:** every puzzle you solve bolts another section onto one enormous machine. Press Go on it whenever you like.
 - **Prizes:** stars open new marbles, trails and rooms.
 - **Daily puzzle:** a new one every day.

@@ -184,6 +184,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .ch h3{display:flex;align-items:baseline;gap:10px;justify-content:space-between;margin-bottom:0!important}.ch h3 small{font:600 14px Figtree,sans-serif;color:var(--soft);display:flex;align-items:center;gap:4px;text-align:right}.ch h3 svg{width:16px;height:16px;color:#d99a0b;fill:#ffd24a}.ch>p{margin:1px 0 9px;color:var(--soft)}
 .lvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,140px),1fr));gap:10px}
 .lv{text-align:left;padding:0 0 9px;border-radius:14px;overflow:hidden;background:var(--fill);display:flex;flex-direction:column;align-items:flex-start}.lv canvas{width:100%;aspect-ratio:16/9;background:var(--tile);display:block}.lv b{font:600 16px/1.2 var(--slab);padding:8px 11px 3px}.lv .stars{padding:0 10px;margin-top:auto}.lv:not(.shut):hover{box-shadow:0 0 0 3px var(--pick)}
+.lv{position:relative}.lv .bossbadge{position:absolute;top:8px;left:8px;padding:3px 10px;border-radius:999px;background:#c42d1a;color:#fff;font:700 13px var(--slab);font-style:normal;letter-spacing:.04em;box-shadow:0 2px 6px #0005}.ch p.skip{font-weight:600;color:light-dark(#a3330f,#ffb08f)}#end p.dare{margin:0;padding:2px 22px 6px;font:700 16px var(--slab);color:var(--ink,inherit)}#end ul.dares li{color:inherit;opacity:1}#end ul.dares li svg{color:#d99a0b;fill:none}
 .lv.shut{opacity:.55;cursor:default}.lv.shut canvas{background:repeating-linear-gradient(45deg,var(--line) 0 10px,var(--fill) 10px 20px)}
 
 /* the run: chain counter and hurrying */

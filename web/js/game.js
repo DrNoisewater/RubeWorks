@@ -33,7 +33,12 @@ export const NOTES = {
 };
 export const count = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1);
 export const total = S => Object.values(S).reduce((a, b) => a + count(b) + (b >> 3 & 1), 0); /* a crown counts as one more star */
-export const openTo = S => { const t = total(S); return CHAPTERS.filter(c => c.need <= t).length; };
+/* a chapter opens when 4 puzzles in the one before are solved, or its boss is. Stars still open it too, so nothing that was open ever closes */
+export const openTo = S => {
+  const t = total(S), A = levels(); let o = 1;
+  while (o < CHAPTERS.length) { const prev = A.filter(l => l.c === o - 1); if (prev.filter(l => S[l.id] & 1).length >= 4 || prev.some(l => l.boss && S[l.id] & 1) || t >= CHAPTERS[o].need) o++; else break; }
+  return o;
+};
 export function streak(S) { let n = 0; const d = new Date(); if (!S['d' + dayKey(d)]) d.setDate(d.getDate() - 1); while (S['d' + dayKey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
 export { levels, CHAPTERS, DEFS };
 export { machineOf } from './levels.js';

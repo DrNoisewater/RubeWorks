@@ -1,0 +1,14 @@
+// Plays a puzzle the way many different people would, to see how hard it is: node tools/make/probe.mjs <level id> [seconds] [worker]
+// Reports how sturdy the solution is, whether fewer pieces will do, how often careless solving works, and how often the gold gear comes free.
+import { levels } from '../../web/js/levels.js'; import { DEFS, Sim } from '../../web/js/sim.js'; import { play, solution, won } from '../../test/play.mjs'; import { doneAt } from '../../web/js/puzzle.js';
+const [id, secs = 40, seed = 0] = process.argv.slice(2), l = levels().find(q => q.id === id), R = s => (Math.random() * 2 - 1) * s, g = v => Math.round(v * 4) / 4, wires = l.solw || [], opt = { wires, tuned: true, T: 28 };
+const best = solution(l), turn = (q, r) => DEFS[q.t].norot ? 0 : r, jig = (P, d, a) => P.map(q => ({ ...q, x: q.x + R(d), y: Math.max(0, q.y + R(d)), r: turn(q, q.r + R(a)) }));
+const show = P => JSON.stringify(Object.fromEntries(P.map(q => [q.id, DEFS[q.t].norot || q.r === l.kit.find(k => k.id === q.id).r ? [q.x, q.y] : [q.x, q.y, q.r]]))).replaceAll('"', '');
+if (+seed === 0) { const s = play(l, best, opt), n = play(l, [], { T: 28 }); let c = 0, d = 0; for (let i = 0; i < 24; i++) { const r = play(l, jig(best, 0.25, 3), opt); if (won(l, r)) { c++; if (r.gold !== undefined) d++; } } console.log(id, won(l, s) ? 'solved at ' + doneAt(l, s).toFixed(1) : 'NOT SOLVED' + (s.off ? ' (on a panel)' : ''), '| gear', s.gold !== undefined, '| sturdy', c + '/24, gear', d, '| alone', doneAt(l, n) >= 0 ? 'SOLVES ITSELF' : 'ok', '| reached', s.log.map(e => e.id).join(' ')); }
+// people put pieces where the ball goes: follow it, put one near its path, look again, put the next
+const trail = P => { const s = play.set(l, P, opt), T = []; while (!s.done && s.t < 14) { s.step(); if (s.n % 8 === 0) for (const b of s.movers) if (!b.hid && b.ball) { const p = b.body.getPosition(); T.push([p.x, p.y]); } } return T; };
+const t0 = Date.now(), n = {}, ok = {}, gear = {}, eg = {}; while (Date.now() - t0 < secs * 1000) {
+  const order = [...l.kit].sort(() => Math.random() - 0.5), k = 1 + Math.floor(Math.random() * Math.min(l.kit.length, l.par + (Math.random() < 0.3 ? 1 : 0))), P = []; for (const q of order.slice(0, k)) { const T = trail(P); if (!T.length) break; const p = T[Math.floor(Math.random() * T.length)], near = Math.random() < 0.7 ? 1.2 : 4; P.push({ ...q, x: g(p[0] + R(near)), y: Math.max(0, g(p[1] + R(near))), r: turn(q, q.r + Math.round(R(6)) * 5) }); }
+  n[k] = (n[k] || 0) + 1; const s = play(l, P, opt); if (!won(l, s)) continue; ok[k] = (ok[k] || 0) + 1; if (s.gold !== undefined) gear[k] = (gear[k] || 0) + 1; const used = P.filter(q => s.byId[q.id].act >= 0).map(q => q.id).sort().join('+'); const e = k + ' ' + used; (eg[e] ||= []).push(show(P) + (s.gold !== undefined ? ' GEAR' : ''));
+}
+console.log(JSON.stringify({ n, ok, gear, eg }));

@@ -1,6 +1,6 @@
 // The puzzle book. Each level is a machine with something missing: fixed parts are bolted down, the kit is what you get.
 import { defaults } from './sim.js';
-import { EXAMPLES } from './machines.js';
+import { EXAMPLES } from './machines.js'; import { opening } from './opening.js';
 const F = (id, t, x, y, p = {}, o = {}) => ({ id, t, x, y, r: 0, f: 1, ...o, p: { ...defaults(t), ...p } });
 const K = (id, t, p = {}, o = {}) => ({ id, t, r: 0, f: 1, ...o, p: { ...defaults(t), ...p } });
 const RED = '#e0402a', YEL = '#f3ae25', IVO = '#f2e9d8', STL = '#7e9fb4', GRN = '#23835b', BLU = '#2a63d0', PNK = '#ef7fa9', PLM = '#7b4aa8', ORG = '#ee7326';
@@ -15,44 +15,7 @@ export const CHAPTERS = [
   { n: 'Mad science', d: 'Several things at once. Some of the pieces are no help.', need: 44 },
 ];
 export const LEVELS = [
-  { id: 'gap', c: 0, n: 'Mind the gap', goal: 'Ring the bell', aim: 'b', hint: 'One ramp has to carry the marble across. Its high end belongs where the first ramp stops.',
-    fixed: [F('m', 'marble', -11, 14.66, {}, { c: BLU }), F('a', 'ramp', -9, 14, { len: 5 }, { r: -10 }), F('c', 'ramp', 3, 11.5, { len: 6 }, { r: -10, c: YEL }), ...bell('b', 5.97, 10.95)],
-    kit: [K('k1', 'ramp', { len: 6.5 }, { r: -13, c: GRN }), K('k2', 'ramp', { len: 3 }, { r: -10, c: PNK })], sol: { k1: [-3.33, 12.79] } },
-  { id: 'bend', c: 0, n: 'Round the bend', goal: 'Ring the bell', aim: 'b', hint: 'The marble is going the wrong way. The curved track can turn it round.',
-    fixed: [F('m', 'marble', -3.5, 15.4, {}, { c: YEL }), F('a', 'ramp', -1, 14.6, { len: 6 }, { r: -10 }), F('c', 'ramp', -3, 10.17, { len: 6 }, { r: 8, c: BLU }), ...bell('b', -5.99, 9.72, -1)],
-    kit: [K('k1', 'track', { pts: turn, style: 'wood' }, { c: ORG }), K('k2', 'ramp', { len: 4 }, { r: 10, c: GRN })], sol: { k1: [1.99, 14.02] } },
-  { id: 'zig', c: 0, n: 'Zigzag', goal: 'Land in the cup', aim: 'b', hint: 'Walls bounce. Let the marble run into one, then catch it with a ramp going back.',
-    fixed: [F('m', 'marble', -9, 16.05, {}, { c: RED }), F('a', 'ramp', -5, 15, { len: 9 }, { r: -7, c: YEL }), F('w1', 'block', 3.4, 13, { w: 0.6, h: 5 }), F('w2', 'block', -9.6, 9.6, { w: 0.6, h: 5 }), F('b', 'cup', 6, 0, { w: 2.4 })],
-    kit: [K('k1', 'ramp', { len: 9 }, { r: 10, c: BLU }), K('k2', 'ramp', { len: 9 }, { r: -10, c: GRN }), K('k3', 'ramp', { len: 5 }, { r: -20, c: PNK })], sol: { k1: [-2.75, 13.25, 10], k2: [0, 4.5, -25] } },
-  { id: 'speed', c: 0, n: 'Need for speed', goal: 'Ring the bell', aim: 'b', hint: 'A slow marble slides back down the loop. The bigger the drop, the faster it goes.',
-    fixed: [F('m', 'marble', -12.4, 15.72, {}, { c: PNK }), F('a', 'ramp', -10.5, 15, { len: 4.5 }, { r: -10 }), F('lp', 'loop', 0.2, 6.6, { R: 1.8 }, { c: YEL }), ...bell('b', 2.27, 6.57)],
-    kit: [K('k1', 'track', { pts: dip(6.4, 7.9), style: 'rail' }, { c: BLU }), K('k2', 'track', { pts: dip(6.4, 3), style: 'rail' }, { c: RED }), K('k3', 'ramp', { len: 5 }, { r: -20, c: GRN })], sol: { k1: [-8.26, 14.6] } },
-  { id: 'up', c: 0, n: 'Going up', goal: 'Ring the bell', aim: 'b', hint: 'The bucket lift takes marbles in at the bottom left and tips them out at the top right.',
-    fixed: [F('m', 'marble', -12, 3.9, {}, { c: GRN }), F('a', 'ramp', -9.5, 2.95, { len: 6 }, { r: -8 }), ...bell('b', 3.2, 10.4)],
-    kit: [K('k1', 'lift', { h: 9, sp: 4 }, { c: RED }), K('k2', 'ramp', { len: 6 }, { r: -9, c: BLU }), K('k3', 'spring', { w: 2, pw: 12 }, { c: YEL })], sol: { k1: [-4.55, 2.75], k2: [0.1, 11] } },
-  { id: 'hop', c: 0, n: 'Over the wall', goal: 'Land in the cup', aim: 'b', hint: 'Tilt the spring so it points where you want the marble to go.',
-    fixed: [F('m', 'marble', -11.6, 12.9, { kind: 'rubber' }, { c: RED }), F('a', 'ramp', -9.5, 12.1, { len: 5 }, { r: -10, c: YEL }), F('w', 'block', 0, 3, { w: 1, h: 6 }), F('b', 'cup', 6, 0, { w: 3 })],
-    kit: [K('k1', 'spring', { w: 2.5, pw: 17 }, { c: BLU }), K('k2', 'ramp', { len: 5 }, { r: -20, c: GRN })], sol: { k1: [-4.5, 0.75, -14] } },
-
-  { id: 'teeth', c: 1, n: 'Missing teeth', goal: 'Ring the bell', aim: 'b', hint: 'Dominoes only reach as far as they are tall. Close the gap.',
-    fixed: [F('m', 'marble', -12, 10.43, {}, { c: YEL }), F('a', 'ramp', -10, 9.62, { len: 4.5 }, { r: -10 }), F('d1', 'domino', -7.1, 9.15, { n: 6 }, { c: RED }), F('d2', 'domino', 0.55, 9.15, { n: 7 }, { c: BLU }), F('b', 'bell', 5.25, 10.1, { size: 1.3 })],
-    kit: [K('k1', 'domino', { n: 8 }, { c: GRN }), K('k2', 'domino', { n: 4 }, { c: PNK })], sol: { k1: [-3.75, 9.15] } },
-  { id: 'heavy', c: 1, n: 'The heavy end', goal: 'Ring the bell', aim: 'b', hint: 'Whatever lands on one end of the seesaw throws the other end up. Heavier and higher is better.',
-    fixed: [F('s', 'seesaw', 0, 1.2, { len: 7, tilt: '1' }, { c: YEL }), F('m', 'marble', -2.95, 0.72, {}, { c: BLU }), F('b', 'bell', 0.1, 7.3, { size: 1.6 })],
-    kit: [K('k1', 'prop', { kind: 'weight', size: 1.2 }), K('k2', 'prop', { kind: 'duck', size: 1.2 })], sol: { k1: [3, 9] } },
-  { id: 'boot', c: 1, n: 'Boot camp', goal: 'Ring the bell', aim: 'b', hint: 'The boot swings down as soon as you press Go. Hang it so the toe meets the marble.',
-    fixed: [F('m', 'marble', -6, 8.3, {}, { c: GRN }), F('sh', 'shelf', -5.6, 8, { len: 2.4 }), F('c', 'ramp', 3.4, 2.6, { len: 7 }, { r: -8, c: YEL }), ...bell('b', 6.88, 2.08)],
-    kit: [K('k1', 'swing', { kind: 'boot', len: 3, ang: 80, when: 'go' }), K('k2', 'ramp', { len: 4 }, { r: -8, c: BLU })], sol: { k1: [-7, 11.5, 0] } },
-  { id: 'stones', c: 1, n: 'Stepping stones', goal: 'Land in the cup', aim: 'b', hint: 'Two springs, two hops. The first one has to land the marble on the second.',
-    fixed: [F('m', 'marble', -12.4, 13.7, {}, { c: ORG }), F('a', 'ramp', -10.8, 13, { len: 4 }, { r: -10 }), F('b', 'cup', 9.5, 4, { w: 2.8 }), F('bs', 'shelf', 9.5, 4, { len: 3 }), F('w', 'block', 11.6, 7, { w: 0.5, h: 6 })],
-    kit: [K('k1', 'spring', { w: 2.5, pw: 14 }, { c: RED }), K('k2', 'spring', { w: 2.5, pw: 14 }, { c: BLU }), K('k3', 'ramp', { len: 5 }, { r: -15, c: GRN })], sol: { k1: [-4.25, 0.75, -5], k2: [2.75, 3.25, -10] } },
-  { id: 'car', c: 1, n: 'Car trouble', goal: 'Raise the flag', aim: 'b', hint: 'The car only needs a tap to get going, and a road to drive on.',
-    fixed: [F('m', 'marble', -12.2, 10.06, {}, { c: YEL }), F('a', 'ramp', -10, 9.15, { len: 5 }, { r: -10 }), F('r1', 'shelf', -5, 8.68, { len: 5 }), F('r2', 'shelf', 5.5, 8.68, { len: 7 }), F('lv', 'lever', 5.6, 8.68, {}, { c: BLU }), F('w', 'block', 8.6, 9.4, { w: 0.5, h: 1.5 }), F('b', 'flag', 0, 0, { h: 5 }, { c: RED })], wires: [{ a: 'lv', b: 'b', k: 'wire' }],
-    kit: [K('k1', 'car', { sp: 6 }, { c: RED }), K('k2', 'shelf', { len: 4.5 }, { c: GRN }), K('k3', 'spring', { w: 2, pw: 10 }, { c: PNK })], sol: { k1: [-5.5, 8.68], k2: [-0.25, 8.68] } },
-  { id: 'giant', c: 1, n: 'Small beginnings', goal: 'Ring the bell', aim: 'b', hint: 'A little domino can knock over one slightly bigger, and that one can knock over one bigger still.',
-    fixed: [F('m', 'marble', -12.2, 6.96, {}, { c: PNK }), F('a', 'ramp', -10.2, 6.1, { len: 4.5 }, { r: -9 }), F('st', 'shelf', -2.6, 5.68, { len: 10.4 }), F('d', 'domino', 3.6, 5.68, { n: 3, size: 2.2, sp: 0.6 }, { c: BLU }), F('b', 'bell', 8.6, 7.2, { size: 1.6 })],
-    kit: [K('k1', 'domino', { n: 10, size: 0.7, grow: 12, shelf: false }, { c: ORG }), K('k2', 'domino', { n: 10, size: 0.7, shelf: false }, { c: GRN })], sol: { k1: [-4.5, 5.75] } },
-
+  ...opening({ F, K, dip, turn, bell, RED, YEL, GRN, BLU, PNK, ORG, PLM }),
   { id: 'wire', c: 2, n: 'Wire it up', goal: 'Ring the bell', aim: 'b', cable: 2, hint: 'Tap the button, then pull the wire from it to whatever should go off.',
     fixed: [F('m', 'marble', -11, 12.06, {}, { c: BLU }), F('a', 'ramp', -9, 11.2, { len: 5 }, { r: -10 }), F('sh', 'shelf', -5.3, 10.72, { len: 2.5 }), F('t', 'button', -4, 11.15, {}, { r: 90 }), F('cn', 'cannon', -7, 2, { a: 62, pw: 18.6 }, { c: BLU }), F('cf', 'confetti', 2, 1, {}, { c: YEL }), F('b', 'bell', 5, 8.2, { size: 1.5 }, { deaf: 1 }), F('lm', 'lamp', 9.5, 2)],
     kit: [], solw: [['t', 'cn']], par: 1 },
@@ -124,24 +87,20 @@ export const MAD = [
     kit: [K('k1', 'magnet', { pw: 60, rng: 6 }, { c: RED }), K('k2', 'tube', { bx: 9, by: 9 }, { c: BLU }), K('k3', 'ramp', { len: 5 }, { r: -10, c: GRN }), K('z1', 'ramp', { len: 3 }, { r: -10, c: ORG }), K('z2', 'cactus', {}, { c: PNK })], sol: { k1: [10.75, 4.5, -10], k2: [-4.75, 6], k3: [-8, 6.25, -5] } },
 ];
 // where the gold gear hangs: each spot is on the path of a tested solution
-const GEAR = {"gap":[-0.5,12.5],"bend":[3.25,11.5],"zig":[1.5,14.75],"speed":[-3.25,6.5],"up":[-5.5,5.75],"hop":[-2.25,5],"heavy":[-0.75,5.25],"boot":[-3,7.75],"stones":[-0.25,5.25],"wire":[-5.25,5.25],"sesame":[4,12],"aim":[-7.75,3.25],"huff":[0.75,9.25],"bucket":[-6.25,10.75],"logic":[5.75,11],"bigfirst":[2.25,2.25],"road":[-9.75,14.75],"push":[-15,6.25],"moon":[-5,13.5],"toast":[5.5,5.5],"teeth":[-1.25,10],"car":[0.5,9.4],"giant":[1.5,7],"duck":[12.5,8.5],"belt":[-1.25,8],"choosy":[-2.25,10.5],"command":[5.75,10],"double":[-3.75,12.25],"flatpack":[-0.5,12],"letdown":[2,7.5],"payload":[-4.5,4],"pickup":[-1.5,10.25],"post":[-1,9.5],"registered":[-1.25,8.75],"tailwind":[-5.5,5.75],"wake":[-5.25,5.25]};
+const GEAR = {"wire":[-5.25,5.25],"sesame":[4,12],"aim":[-7.75,3.25],"huff":[0.75,9.25],"bucket":[-6.25,10.75],"logic":[5.75,11],"bigfirst":[2.25,2.25],"road":[-9.75,14.75],"push":[-15,6.25],"moon":[-5,13.5],"toast":[5.5,5.5],"duck":[12.5,8.5],"belt":[-1.25,8],"choosy":[-2.25,10.5],"command":[5.75,10],"double":[-3.75,12.25],"flatpack":[-0.5,12],"letdown":[2,7.5],"payload":[-4.5,4],"pickup":[-1.5,10.25],"post":[-1,9.5],"registered":[-1.25,8.75],"tailwind":[-5.5,5.75],"wake":[-5.25,5.25]};
 // crowns: a proven way to use every piece in the box, found by tools/make/wild.mjs
 const WILD = {
+  back: { k1: [-2.5, 12.75, 5], k2: [-0.25, 4, -15], k3: [1, 6.25, 5] },
+  sizes: { k1: [-2.5, 5.75, 0], k2: [-7.25, 5.75, 0], k3: [-8.5, 8.25, -5] },
+  hops: { k1: [-4.25, 0.75, -5], k2: [2.25, 3.25, -10], k3: [11.5, 6.75, 5] },
   aim: {k1: [1.25, 3.75, 5]},
   belt: {k1: [-3.75, 7.75, 0], k2: [2.75, 7.5, -5]},
-  bend: {k1: [1.99, 14.02, 0], k2: [-1.5, 10.25, -25]},
   bigfirst: {p3: [-2.75, 7.5, 0], p6: [4.75, 5.25, 0], z1: [3.75, 5.5, -20]},
-  boot: {k1: [-7, 11.5, 0], k2: [-1.75, 7, -20]},
   bucket: {k1: [-3.75, 13.25, 0], k2: [-10.5, 14.5, -20]},
-  car: {k1: [-5.75, 9, -5], k2: [-0.5, 9.25, 0], k3: [-8.5, 8.75, -25]},
   command: {k1: [-3.75, 12.5, 0], k2: [2.25, 8.5, 15], k3: [-5.75, 8.25, 0], z1: [-2.5, 6, 5]},
   double: {k1: [-6.75, 13.25, -15], k2: [9, 8.5, -5], k3: [5.25, 3.5, 15], z1: [1.5, 10, -30]},
   duck: {p7: [-7.5, 11.75, -10], pt: [10.5, 6.75, -20], z1: [-11.5, 14.5, 25]},
   flatpack: {k1: [1.5, 8, -20], k2: [-3, 12.25, -15], k3: [7, 6.5, -35], z1: [2.25, 10, -25]},
-  gap: {k1: [-3.33, 12.79, -13], k2: [6.25, 11, 25]},
-  giant: {k1: [-5, 6, 0], k2: [-10.5, 4.75, 0]},
-  heavy: {k1: [3, 9, 0], k2: [-2, 2.25, -20]},
-  hop: {k1: [-4.25, 1.25, -10], k2: [1.25, 6.75, 0]},
   huff: {k1: [-10, 9.75, 0], k2: [3.25, 7.25, 10], k3: [0.5, 7.5, -25]},
   letdown: {k1: [3.5, 7.5, 0], k2: [4, 1.5, -30]},
   moon: {p8: [7.2, 16, 0], pe: [-0.6, 8, 0], z1: [-6.25, 13.75, 0]},
@@ -150,14 +109,9 @@ const WILD = {
   registered: {z2: [-10.25, 10.5, -5], z1: [-4.25, 5.75, -30], k3: [-7.5, 6.5, -15], k2: [-3.5, 5.5, 0], k1: [9.75, 5.5, -10]},
   road: {p3: [-8, 11.4, 0], p9: [7.4, 7.6, 0], pb: [6.5, 4.1, 0], z1: [14, 13, -35]},
   sesame: {k1: [-4.75, 3.5, 75], k2: [-0.75, 0, -10]},
-  speed: {k1: [-8.75, 15, 5], k2: [-5, 6.75, 40], k3: [-4.5, 9.25, -30]},
-  stones: {k1: [-4.25, 0.75, -5], k2: [2.5, 2.75, -10], k3: [11.5, 5.5, 5]},
-  tailwind: {k1: [-10.75, 13.75, 5], k2: [-3.5, 3.5, -25], k3: [-1.75, 9, -30], z1: [-3.25, 4.25, 15], z2: [-1, 3.75, 0]},
-  teeth: {k1: [-3.75, 9.15, 0], k2: [-8, 8, 0]},
+  tailwind: { k1: [-11, 13.75, 0], k2: [-3.5, 4, -25], k3: [-1.25, 9.5, -35], z1: [-3.5, 4.25, 5], z2: [-0.5, 4.5, 0] },
   toast: {p4: [-10.3, 19.4, 0], pc: [17.4, 10.4, 0], pp: [3.4, 4, 0], z1: [-10.25, 3.5, 10]},
-  up: {k1: [-5, 3, 10], k2: [-0.25, 11, -5], k3: [-4.25, 10.25, -5]},
   wake: {k1: [-1, 3.75, 0], k2: [8.25, 14.75, 10], k3: [-7.75, 5.5, -5], z1: [-10.25, 5, -5]},
-  zig: {k1: [-2.25, 13.75, 15], k2: [0.25, 4.75, -20], k3: [2.25, 12.75, 15]},
 };
-let all = null; export const levels = () => all || (all = [...LEVELS, ...bigLevels(), ...MAD].map((l, i) => ({ board: 's', room: ['mint', 'birch', 'night', 'blue', 'mint', 'lab'][l.c], wires: [], cable: 0, gear: GEAR[l.id], ...l, wild: WILD[l.id], i, par: l.par ?? Object.keys(l.sol || {}).length })));
+let all = null; export const levels = () => all || (all = [...LEVELS, ...bigLevels(), ...MAD].map((l, i) => ({ board: 's', room: ['mint', 'birch', 'night', 'blue', 'mint', 'lab'][l.c], wires: [], cable: 0, gear: GEAR[l.id], look: l.c ? 'short' : '', ...l, wild: WILD[l.id], i, par: l.par ?? Object.keys(l.sol || {}).length })));
 export const machineOf = (l, put = [], wires = []) => ({ name: l.n, room: l.room, board: l.board, parts: [...l.fixed.map(q => ({ ...q, p: { ...q.p }, ...(q.id === l.aim && (q.t === 'flag' || q.t === 'rocket') ? { still: 1 } : {}) })), ...(l.gear ? [F('gg', 'token', l.gear[0], l.gear[1])] : []), ...put], wires: [...l.wires, ...wires] });
