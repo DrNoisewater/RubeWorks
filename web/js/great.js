@@ -1,7 +1,7 @@
 // The Great Machine: one long chain that gains a section for every campaign puzzle solved.
 // Grown by tools/make/great.mjs. Every shorter version works too, and npm test plays each of them.
 import { build, CARDS } from './invent.js';
-const CODES = '0 5y oo g1 bj 93 89 m3 7f ij qh ls tu'.split(' ').map(s => parseInt(s, 36));
+const CODES = 'nm vp qc pm ld 7 cq ns zm ee re h6 g8 6u x7 7u xv 1t j5 3g 22 se 3z hc cg pf eh ei 3p 4g s7 rz i8 lg ub 7c 2eg'.split(' ').map(s => parseInt(s, 36));
 export const BIG = [29.2, 33.2], SECTIONS = CODES.length;
 export const sections = solved => Math.min(SECTIONS, 1 + solved);
 const cache = new Map();

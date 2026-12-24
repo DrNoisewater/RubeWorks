@@ -262,5 +262,5 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 @media (max-width:859px){#app.dragging #tray{visibility:hidden}.pt{flex-basis:92px}.pt canvas{width:92px;height:72px}.pt.new i{height:72px}#tabs button{height:38px}}
 [data-great] #goal{left:calc(10px + var(--sl))}[data-great] #tip{top:calc(140px + var(--st))}
 @media (max-width:859px){.pz.big{grid-column:auto}}
-@media (max-width:420px){#deck .wide{padding:0 8px}#bar .grp .ico{min-width:40px}}
+@media (max-width:420px){#deck .wide{padding:0 8px}#clock{display:none}#bar .grp .ico{min-width:40px}}
 @media (max-height:480px) and (max-width:859px){.pt canvas{height:44px}}
