@@ -12,12 +12,14 @@ It looks for a newer version each time it opens and fetches it in the background
 
 ## What's in it
 
-- **Campaign:** 24 machines with pieces missing. Work out where your few pieces go. Three stars each: solve it, catch the gold gear, use the fewest pieces.
+- **Campaign:** 36 machines with pieces missing, in six chapters. Work out where your few pieces go. Three stars each: solve it, catch the gold gear, and beat a time or use the fewest pieces. Some also have a crown for making every piece take part.
+- **The Great Machine:** every puzzle you solve bolts another section onto one enormous machine. Press Go on it whenever you like.
+- **Prizes:** stars open new marbles, trails and rooms.
 - **Daily puzzle:** a new one every day.
-- **Endless:** 243 more machines to mend.
+- **Endless:** 243 more machines to mend, easy ones first.
 - **Sandbox:** build your own with 48 kinds of part. Tap **+** to choose what happens next, draw a track, or drag parts in. White dots show where the ball will go. Share a machine by copying its code.
 
-F11 is full screen.
+**Keys:** Space starts and stops, R runs it again, hold F to hurry (or hold the mouse on the board). While you build, R turns a piece and Ctrl+Z takes back a step. F11 is full screen.
 
 ## Working on it
 

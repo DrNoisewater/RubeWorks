@@ -39,3 +39,18 @@ export function peg(paint, hole, line) { // one square of painted hardboard with
   }, 4.2);
 }
 export function brushed() { return make(256, 256, (u, v) => { const a = noise(u * 4, v * 256, 4, 256, 1), b = noise(u * 9, v * 128, 9, 128, 2), c = noise(u * 5, v * 5, 5, 5, 3), g = 200 + (a - 0.5) * 40; return [g, g, g, a * 0.5 + b * 0.3, 0.55 + a * 0.35 + (c - 0.5) * 0.35]; }, 0.7); }
+
+/* other walls. size: how many units of wall one picture covers */
+const cell = (u, v, nx, ny, off) => { const y = v * ny, row = Math.floor(y), x = (u * nx + (off && row % 2 ? 0.5 : 0)) % nx, col = Math.floor(x); return [col, row, x - col, y - row]; };
+export function tiles(base) { // glazed laboratory tiles
+  const B = hex(base); return Object.assign(make(512, 512, (u, v) => { const [c, r, fx, fy] = cell(u, v, 4, 4), d = Math.min(fx, 1 - fx, fy, 1 - fy), s = sat((d - 0.018) / 0.05), id = h2(c, r, 6), g = noise(u * 12, v * 12, 12, 12, 4), k = (0.55 + s * 0.45) * (0.94 + (id - 0.5) * 0.14 + (g - 0.5) * 0.08); return [B[0] * k, B[1] * k, B[2] * k, s + g * 0.04, s > 0.9 ? 0.3 + g * 0.2 : 0.9]; }, 2.4), { size: [8, 8] });
+}
+export function plates(base) { // riveted iron plates for the engine hall
+  const B = hex(base); return Object.assign(make(512, 512, (u, v) => { const [c, r, fx, fy] = cell(u, v, 2, 2, 1), ex = Math.min(fx, 1 - fx), ey = Math.min(fy, 1 - fy), d = Math.min(ex, ey), s = sat((d - 0.008) / 0.025), rx = Math.abs((fx * 6) % 1 - 0.5) / 6, ry = Math.abs((fy * 6) % 1 - 0.5) / 6, rv = Math.max(sat(1 - Math.hypot(rx, ey - 0.07) / 0.035), sat(1 - Math.hypot(ry, ex - 0.07) / 0.035)), g = noise(u * 16, v * 16, 16, 16, 3), sc = noise(u * 3, v * 40, 3, 40, 8), k = (0.6 + s * 0.4) * (0.93 + (h2(c, r, 2) - 0.5) * 0.14 + (g - 0.5) * 0.14 + (sc - 0.5) * 0.08) + rv * 0.28; return [B[0] * k, B[1] * k, B[2] * k, s * 0.5 + Math.sqrt(rv) * 0.5 + g * 0.05, 0.55 + g * 0.25]; }, 4), { size: [10, 10] });
+}
+export function panels(base) { // smooth hull panels for the moon base
+  const B = hex(base); return Object.assign(make(512, 512, (u, v) => { const [c, r, fx, fy] = cell(u, v, 2, 3, 1), d = Math.min(Math.min(fx, 1 - fx) * 1.5, Math.min(fy, 1 - fy)), s = sat((d - 0.012) / 0.03), g = noise(u * 30, v * 30, 30, 30, 5), vent = h2(c, r, 9) > 0.7 && fx > 0.3 && fx < 0.7 && fy > 0.35 && fy < 0.65 ? sat((Math.abs((fy * 20) % 1 - 0.5) - 0.2) * 8) : 1, k = (0.55 + s * 0.45) * (0.95 + (h2(c, r, 7) - 0.5) * 0.2 + (g - 0.5) * 0.04) * (0.6 + vent * 0.4); return [B[0] * k, B[1] * k, B[2] * k, s * vent, 0.45 + g * 0.1]; }, 3), { size: [9, 9] });
+}
+export function stripes(base) { // candy striped wallpaper with little dots
+  const B = hex(base), C = [255, 243, 232]; return Object.assign(make(256, 256, (u, v) => { const a = (u * 4) % 1, stripe = sat((Math.abs(a - 0.5) - 0.25) * 60 + 0.5), dot = stripe < 0.5 ? sat(1 - (Math.hypot(a - 0.5, ((v * 4 + (Math.floor(u * 4) % 2) * 0.5) % 1) - 0.5) - 0.07) * 40) : 0, c = mixc(mixc(B, C, stripe), C, dot), g = noise(u * 60, v * 60, 60, 60, 1), k = 0.98 + (g - 0.5) * 0.04; return [c[0] * k, c[1] * k, c[2] * k, g * 0.15, 0.85]; }, 1), { size: [6, 6] });
+}

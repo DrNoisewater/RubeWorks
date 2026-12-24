@@ -4,14 +4,14 @@ import { defaults } from './sim.js';
 import { RECIPES } from './recipes.js';
 const COL = ['#e0402a', '#f3ae25', '#23835b', '#2a63d0', '#ef7fa9', '#7b4aa8', '#ee7326'];
 const G = 20;
-export function build(codes, room = 'mint', base = null) {
-  const parts = [], wires = [], rects = base ? base.rects.slice() : [], BX = base ? base.bx : 19.2, BY = base ? base.by : 23.4; let fin = null, cur = base ? base.cur : null, ok = true, key = null, R = null;
+export function build(codes, room = 'mint', base = null, big = null) { /* big: [half width, height] of a larger board, for the Great Machine */
+  const parts = [], wires = [], rects = base ? base.rects.slice() : [], BX = base ? base.bx : big ? big[0] : 19.2, BY = base ? base.by : big ? big[1] : 23.4, UX = big ? 19.2 - BX : 0, UY = big ? BY - 23.4 : 0, marks = []; let fin = null, cur = base ? base.cur : null, ok = true, key = null, R = null;
   const seed = c => { let s = (c * 2654435761 + 1013904223) >>> 0; for (let i = 0; i < 3; i++) s = (s ^ (s << 13)) >>> 0, s = (s ^ (s >>> 17)) >>> 0, s = (s ^ (s << 5)) >>> 0; R = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
   const ri = (a, b) => a + Math.floor(R() * (b - a + 1)), rf = (a, b) => Math.round((a + R() * (b - a)) * 20) / 20, pick = a => a[Math.floor(R() * a.length)], r3 = v => Math.round(v * 1000) / 1000;
   const mk = (t, x, y, p = {}, o = {}) => { const q = { id: base ? base.uid() : 'p' + parts.length.toString(36), t, x: r3(x), y: r3(y), r: 0, f: 1, c: pick(COL), ...o, p: { ...defaults(t), ...p } }; parts.push(q); return q; };
   const wire = (a, b) => wires.push({ a, b, k: R() < 0.22 ? 'fuse' : 'wire' });
   const take = (x0, y0, x1, y1, skip = 0) => { if (x0 > x1) [x0, x1] = [x1, x0]; if (x0 < -BX || x1 > BX || y0 < -0.01 || y1 > BY) return false; for (let i = 0; i < rects.length - skip; i++) { const r = rects[i]; if (x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]) return false; } rects.push([x0, y0, x1, y1]); return true; };
-  const spot = (w, h, lo = 0, hi = BY) => { if (base) { let b = null, bd = 1e9; const n = base.near, keep = rects.length; for (let i = 0; i < 70; i++) { const x = rf(-BX, BX - w), y = rf(lo, Math.max(lo, Math.min(hi, BY) - h)), d = Math.hypot(x + w / 2 - n[0], (y + h / 2 - n[1]) * 1.2) + R() * 7; if (d < bd && take(x, y, x + w, y + h)) { rects.length = keep; b = { x, y, n: keep }; bd = d; } } if (b) take(b.x, b.y, b.x + w, b.y + h); return b; } for (let i = 0; i < 26; i++) { const x = rf(-BX, BX - w), y = rf(lo, Math.max(lo, hi - h)), n = rects.length; if (take(x, y, x + w, y + h)) return { x, y, n }; } return null; };
+  const spot = (w, h, lo = 0, hi = BY) => { if (base) { let b = null, bd = 1e9; const n = base.near, keep = rects.length; for (let i = 0; i < 70; i++) { const x = rf(-BX, BX - w), y = rf(lo, Math.max(lo, Math.min(hi, BY) - h)), d = Math.hypot(x + w / 2 - n[0], (y + h / 2 - n[1]) * 1.2) + R() * 7; if (d < bd && take(x, y, x + w, y + h)) { rects.length = keep; b = { x, y, n: keep }; bd = d; } } if (b) take(b.x, b.y, b.x + w, b.y + h); return b; } for (let i = 0; i < (big ? 90 : 26); i++) { const x = rf(-BX, BX - w), y = rf(lo, Math.max(lo, hi - h)), n = rects.length; if (take(x, y, x + w, y + h)) return { x, y, n }; } return null; };
   const ball = (x, y, d) => { cur = { k: 'ball', x, y, d }; }, sig = q => { cur = { k: 'sig', id: q.id }; key = key || q.id; };
   const roomy = () => cur.d > 0 ? BX - cur.x : cur.x + BX; // how much board is left ahead of the ball
   const lob = (x0, y0, x1, y1, a) => { const dx = Math.abs(x1 - x0), dy = y1 - y0, c = Math.cos(a), t = Math.tan(a), q = dx * t - dy; return q > 0.1 ? Math.sqrt(G * dx * dx / (2 * c * c * q)) : 0; };
@@ -59,8 +59,8 @@ export function build(codes, room = 'mint', base = null) {
     pop() { const s = spot(3.4, 3.2, 0, 8); if (!s) return false; const d = s.x > 0 ? -1 : 1, x = s.x + 1.7, y = s.y + 1.1, a = whole(rf(50, 66)), tx = x + d * rf(5, 12), ty = y + rf(3, 7), ar = a * Math.PI / 180, id = from(); if (ty < 5 || !take(tx - 1.5, ty - 4.8, tx + 1.5, ty + 1.1)) return false; const pw = lob(x + d * Math.cos(ar) * 1.75, y + Math.sin(ar) * 1.75, tx, ty, ar); if (!pw || pw < 7 || pw > 24 || !open(x, y, d, ar, pw, tx)) return false; const c = mk('cannon', x, y, { a: Math.round(a), pw: Math.round(pw * RP) / RP }, { f: d }), k = mk('balloon', tx, ty, { kind: pick(['weight', 'crate', 'duck']) }), b = mk('button', tx, ty - 4.3); mk('shelf', tx, ty - 4.3, { len: 2.6 }); wire(id, c.id); key = b.id; sig(b); },
   };
   const START = {
-    marble() { const x = rf(-18, -9), y = rf(17, 21.5), d = 1; if (!take(x - 0.6, y - 1.6, x + 6, y + 1.6)) return false; key = mk('ramp', x + 2.95, y - 0.5, { len: 6 }, { r: -9.5 }).id; mk('marble', x + 0.6, y + 0.32); ball(x + 5.93, y - 1.02, d); },
-    hopper() { const x = rf(-17, -9), y = rf(16, 19); if (!take(x - 1.2, y - 1.2, x + 4.6, y + 4)) return false; const h = mk('dropper', x, y + 1.9, { n: 1 }); mk('ramp', x + 1.7, y + 0.4, { len: 5 }, { r: -10 }); key = h.id; ball(x + 4.18, y - 0.06, 1); },
+    marble() { const x = rf(-18, -9) + UX, y = rf(17, 21.5) + UY, d = 1; if (!take(x - 0.6, y - 1.6, x + 6, y + 1.6)) return false; key = mk('ramp', x + 2.95, y - 0.5, { len: 6 }, { r: -9.5 }).id; mk('marble', x + 0.6, y + 0.32); ball(x + 5.93, y - 1.02, d); },
+    hopper() { const x = rf(-17, -9) + UX, y = rf(16, 19) + UY; if (!take(x - 1.2, y - 1.2, x + 4.6, y + 4)) return false; const h = mk('dropper', x, y + 1.9, { n: 1 }); mk('ramp', x + 1.7, y + 0.4, { len: 5 }, { r: -10 }); key = h.id; ball(x + 4.18, y - 0.06, 1); },
     clock() { const x = rf(-17, 14), y = rf(16, 20); if (!take(x - 1.2, y - 1.2, x + 1.2, y + 1.6)) return false; sig(mk('timer', x, y, { sec: rf(1, 2), when: 'go' })); },
   };
   const FIN = () => { // everything at the end is wired to one last trigger
@@ -74,10 +74,10 @@ export function build(codes, room = 'mint', base = null) {
   }
   const trail = [];
   for (let i = 0; i < codes.length && ok; i++) {
-    seed(codes[i]); key = null; const last = i === codes.length - 1 && codes[i] >= 3000, T = i === 0 ? START : cur.k === 'ball' ? B : S; let r; if (last) r = FIN(); else { const ks = Object.keys(T); if (T === B) ks.push('domino', 'domino'); let k = pick(ks); if (trail[trail.length - 1] === k || trail.filter(q => q === k).length > 1) k = pick(ks); r = T[k](); trail.push(k); } if (r === false) ok = false;
+    seed(codes[i]); key = null; const had = rects.length, last = i === codes.length - 1 && codes[i] >= 3000, T = i === 0 ? START : cur.k === 'ball' ? B : S; let r; if (last) r = FIN(); else { const ks = Object.keys(T); if (T === B) ks.push('domino', 'domino'); let k = pick(ks); if (trail[trail.length - 1] === k || trail.filter(q => q === k).length > 1) k = pick(ks); r = T[k](); trail.push(k); } if (r === false) ok = false; if (big && ok && cur && cur.k === 'ball') for (const q of rects.slice(had)) if (q[0] < cur.x && q[2] > cur.x && q[1] < cur.y + 1 && q[3] > cur.y - 0.5) q[cur.d > 0 ? 2 : 0] = cur.x + cur.d * 0.05; /* some parts claim room past where the ball leaves, so nothing could follow them. Not for the old recipes, which replay exactly */ marks.push([parts.length, cur && cur.k === 'sig' ? cur.id : '']);
   }
   if (!ok) return null; const goal = { flag: 'raise a flag', rocket: 'launch a rocket', cuckoo: 'wake a cuckoo', confetti: 'throw a party', lamp: 'turn on a light', toaster: 'make some toast' }[fin] || 'do very little';
-  return { name: pickName(codes, goal), room, board: 'm', parts, wires, key, cur, trail };
+  return { name: pickName(codes, goal), room, board: big ? 'l' : 'm', parts, wires, key, cur, trail, marks };
 }
 const pickName = (c, g) => ['A roundabout way to ', 'How not to ', 'The scenic way to ', 'The hard way to '][c.reduce((a, b) => a + b, 0) % 4] + g;
 export const CARDS = { // what can happen next, in the order people reach for it
