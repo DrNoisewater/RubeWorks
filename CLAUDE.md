@@ -14,7 +14,7 @@ A 3D Rube Goldberg game (three.js, Planck physics) in plain ES modules with **no
 
 ## Checks
 
-- `npm test` (under a minute): every puzzle, every example machine, the title, no internet links. Parts: `node test/run.mjs levels|endless|machines|files`.
+- `npm test` (under a minute): every puzzle, every example machine, the title, no internet links. Parts: `node test/run.mjs levels|endless|machines|great|files`.
 - `tools/look/*.py`: stills and real clicks in Chrome with software 3D. Slow, so run one at a time and only when a change can't be judged otherwise.
 - `RUBE_SMOKE=start npx electron .` (with `xvfb-run` and `--no-sandbox` in the cloud): the app opens and solves a level.
 - Windows packaging and real updating only run on GitHub (`.github/workflows/release.yml`, `test/windows.ps1`).

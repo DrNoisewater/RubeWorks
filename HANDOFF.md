@@ -2,7 +2,9 @@
 
 What the game is for and why it works the way it does: `docs/DESIGN.md`.
 
-## Status (2026-12-22)
+## Status (2026-12-24)
+
+Big update on branch `claude/pensive-heisenberg-b17e24`, waiting for the user to try it: 12 new levels, the Great Machine, prizes, crowns, faster retries, slow motion at the goal.
 
 Moved here from a Claude artifact called Rube Works (first name: Contraption workshop). The artifact still works but is a separate copy: its saves don't come over, and it doesn't update from here. The app adds: works offline, a Windows installer, automatic releases, an update check each time it opens.
 
@@ -43,10 +45,9 @@ Saved under `contraption.*`: `stars` (bit 8 is the crown), `best` (fastest times
 
 ## Adding a level
 
-One more level needs one more Great Machine section: grow it with `great.mjs`, giving it today's codes to carry on from (drop the last one, it is the finale).
+One more level needs one more Great Machine section: grow it with `great.mjs`, giving it today's codes to carry on from (drop the last one, it is the finale). `node test/run.mjs great` plays every length of it.
 
-
-Add it to `LEVELS` in `levels.js` with a rough solution, run `node tools/make/tune.mjs <id>` for a forgiving one and `node tools/make/gears.mjs <id>` for the gear, then `npm test`. A flag or rocket as the goal can't be set off by bumping it. `reach` limits how far a wire stretches; `deaf` parts can't be wired.
+Add it to `LEVELS` in `levels.js` with a rough solution, run `node tools/make/tune.mjs <id>` for a forgiving one and `node tools/make/gears.mjs <id>` for the gear, then `npm test`. The test puts pieces down one at a time in the order of `sol` or `WILD`, letting each click onto what is there, because that is what a player's finger does. Order can matter. A flag or rocket as the goal can't be set off by bumping it. `reach` limits how far a wire stretches; `deaf` parts can't be wired.
 
 ## Releases
 
@@ -58,6 +59,8 @@ One workflow, `release.yml`: test, build on Windows, install and solve a level, 
 - How hard the levels feel. They were solved by the physics test, not by people.
 
 ## Ideas not done
+
+- New endless puzzles with dominoes, kicks, hoppers, trapdoors and fans. The inventor on a normal board reserves space past those parts and then finds nothing fits after them. For the Great Machine only (`big` in `invent.js`) that space is given back. Doing it for all would change every saved recipe, so new ones would have to be grown and added next to the old.
 
 - A web version on GitHub Pages, for playing on a phone (not asked for yet).
 - Bringing stars over from the artifact.

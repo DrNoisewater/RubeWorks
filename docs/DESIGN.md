@@ -6,7 +6,7 @@ What the game is for, how it keeps you playing, and what is built. Short on purp
 
 **Small fix, big chain reaction.** You place one to four pieces; the machine does the rest, and it is always more than you asked for.
 
-**Why play?** Your workshop has a Great Machine in it, and it is in pieces. Every campaign puzzle you solve bolts one more section onto it. Press Go on it whenever you like: one ramp at the start, a wall of chaos by the end.
+**Why play?** Your workshop has a Great Machine in it, and it is in pieces. Every campaign puzzle you solve bolts one more section onto it. Press Go on it whenever you like: one marble and a lever at the start, a wall of chaos by the end.
 
 ## The loop
 
@@ -22,7 +22,7 @@ What the game is for, how it keeps you playing, and what is built. Short on purp
 - **Skip what you've seen.** From the second try, the run plays at 4 times speed until your first piece comes in.
 - **Last try.** The path the ball took stays on the board, faintly, with a cross where it ended.
 - **Near miss.** A failed run says how close the ball came to the goal, and how that compares with your best try.
-- **Grab to fix.** Take hold of one of your pieces while the machine runs, and you are back to building with it in your hand.
+- **Tap to fix.** Tap one of your own pieces while the machine runs, and you are back to building with that piece selected.
 - **Keys.** Space starts and stops, R runs again, hold F to go fast. A button takes all your pieces back.
 - **Speeds.** 4×, 2×, 1×, ½, ¼ and a tenth.
 
@@ -41,7 +41,7 @@ A part you have never met carries a "New" mark and one line on what it does.
 | First rolls | 0 | Gravity, bouncing, speed |
 | Push and shove | 5 | Dominoes, springs, seesaws |
 | Sparks | 14 | Wires, cannons, timing |
-| Strange forces (new) | 20 | Belts, magnets, balloons, tubes, catapults, gears |
+| Strange forces (new) | 20 | Belts, magnets, balloons, tubes, catapults |
 | Broken masterpieces | 24 | Holes in big machines |
 | Mad science (new) | 44 | Three or four pieces, decoys, two things at once |
 

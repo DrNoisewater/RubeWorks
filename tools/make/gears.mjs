@@ -1,7 +1,7 @@
 // Finds a good spot for the gold gear in each hand-made level: node tools/make/gears.mjs [level id]. Copy the answer into GEAR in web/js/levels.js.
 import { levels } from '../../web/js/levels.js'; import { DEFS, Dry } from '../../web/js/sim.js'; import { play as go, solution as solPut } from '../../test/play.mjs';
 const play = (l, put, w = [], T = 60) => go(l, put, { wires: w.map(o => [o.a, o.b]), tuned: !put.raw, T });
-const only=process.argv[2]; for(const l of levels()){ if(only&&l.id!==only) continue; l.gear=null; const base=solPut(l), w=(l.solw||[]).map(([a,b])=>({a,b,k:'wire'})); const big=l.c===3;
+const only=process.argv[2]; for(const l of levels()){ if(only&&l.id!==only) continue; l.gear=null; const base=solPut(l), w=(l.solw||[]).map(([a,b])=>({a,b,k:'wire'})); const big=l.c===4;
  const trails=(put,ww)=>{const s=play(l,put,ww,45); const T=s.byId[l.aim].act; const m={...s.m,parts:s.m.parts.map(q=>({...q}))}; const d=new Dry(m,[],T>0?T+.05:20);while(!d.slice(200)&&d.s.t<(T>0?T:20));return {T,tr:d.result().trails}};
  const full=trails(base,w), e=[];e.raw=1; const E=trails(e,[]), J=[]; for(let k=0;k<(big?10:60)&&J.length<(big?6:16);k++){const p=base.map(q=>({...q,x:q.x+(Math.random()*2-1)*(big?.5:1.6),y:q.y+(Math.random()*2-1)*(big?.5:1.6),r:DEFS[q.t].norot?q.r:q.r+(Math.random()*2-1)*(big?0:14)}));const r=trails(p,w);if(r.T>=0)J.push(r);}
  const near=(res,x,y,T,R=.88)=>res.tr.some(t=>{for(let a=0;a<t.length;a+=4)if(t[a+3]<=T&&Math.hypot(t[a]-x,t[a+1]-y)<R)return true;return false}); const all=[...l.fixed,...base];
